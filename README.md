@@ -66,12 +66,13 @@ uv run scripts/enqueue.py ~/maeil-geugil-work/2026-11-20_flash-template/out/<slu
 | 한도 소진 | 24시간 게시 한도. 다음 실행에서 자동 재시도 |
 | 예약 실행이 안 돈다 | 공개 저장소에서 60일간 활동이 없으면 GitHub 가 schedule 을 끈다. Actions 탭에서 다시 켠다 |
 
-## 토큰 갱신 (로컬 launchd)
+## 토큰 갱신 (개인맥)
 
-`~/Library/LaunchAgents/com.maeil-geugil.token-refresh.plist` 가 매주 월요일 09:10 에 `scripts/refresh_token.py` 를 실행한다 (맥북이 꺼져 있었으면 깨어난 뒤 실행).
+개인맥에서 주 1회 `python3 scripts/refresh_token.py` 를 실행한다. 예약은 이 저장소가 아니라 Orca 자동화에 둔다. 회사맥의 launchd 예약은 2026-12-27 에 껐다. 두 맥에서 함께 돌리지 않는다.
 
 - `graph.instagram.com/refresh_access_token` 으로 60일 연장 → `.env` 백업(`~/.local/state/maeil-geugil/env-backups/`, 최근 5개) 후 교체(권한 600) → `gh secret set` 으로 저장소 시크릿 갱신.
 - 로그: `~/Library/Logs/maeil-geugil-token.log` (만료일·성공 여부만, 토큰 값 없음).
-- 끄기: `launchctl bootout gui/$(id -u)/com.maeil-geugil.token-refresh`
+- 경로 바꾸기: `MAEIL_GEUGIL_ENV_FILE`(.env), `MAEIL_GEUGIL_TOKEN_LOG`(로그), `MAEIL_GEUGIL_ENV_BACKUPS`(백업 폴더). 지정하지 않으면 위 기본 위치를 쓴다.
+- 필요한 것: Python 3.9 이상, 이 저장소 시크릿을 쓸 수 있게 로그인된 `gh`.
 
-맥북을 60일 넘게 켜지 않으면 갱신이 안 돼 토큰이 만료된다. 그때는 Actions 가 `토큰 확인 실패` 로 알린다.
+개인맥을 60일 넘게 켜지 않으면 갱신이 안 돼 토큰이 만료된다. 그때는 Actions 가 `토큰 확인 실패` 로 알린다.

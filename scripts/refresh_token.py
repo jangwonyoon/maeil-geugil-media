@@ -1,10 +1,15 @@
-"""매일 그 길 Instagram 장기 토큰을 갱신한다. 로컬 launchd 가 주 1회 실행한다.
+"""매일 그 길 Instagram 장기 토큰을 갱신한다. 개인맥에서 주 1회 실행한다.
 
 1. ~/reel-studio/.env 의 INSTAGRAM_ACCESS_TOKEN_MAEIL_GEUGIL 을 읽는다 (python 으로만).
 2. graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token 호출.
 3. .env 를 백업(~/.local/state/maeil-geugil/env-backups, 600) 후 값만 교체 (권한 600).
 4. gh secret set IG_TOKEN_MAEIL_GEUGIL 에 stdin 으로 전달.
 로그(~/Library/Logs/maeil-geugil-token.log)에는 만료일·성공 여부만 남긴다. 토큰 값은 절대 남기지 않는다.
+
+경로는 환경변수로 바꿀 수 있다 (없으면 위의 기본 위치):
+  MAEIL_GEUGIL_ENV_FILE     토큰이 든 .env
+  MAEIL_GEUGIL_TOKEN_LOG    로그 파일
+  MAEIL_GEUGIL_ENV_BACKUPS  .env 백업 폴더
 """
 import json
 import os
@@ -21,12 +26,19 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 KST = ZoneInfo("Asia/Seoul")
-ENV = Path.home() / "reel-studio/.env"
+
+
+def env_path(name: str, default: str) -> Path:
+    return Path(os.environ.get(name) or Path.home() / default).expanduser()
+
+
+# 교체할 때 링크가 아니라 원본 파일을 바꾸도록 링크를 푼다
+ENV = env_path("MAEIL_GEUGIL_ENV_FILE", "reel-studio/.env").resolve()
 KEY = "INSTAGRAM_ACCESS_TOKEN_MAEIL_GEUGIL"
 SECRET = "IG_TOKEN_MAEIL_GEUGIL"
 REPO = "jangwonyoon/maeil-geugil-media"
-LOG = Path.home() / "Library/Logs/maeil-geugil-token.log"
-BACKUPS = Path.home() / ".local/state/maeil-geugil/env-backups"
+LOG = env_path("MAEIL_GEUGIL_TOKEN_LOG", "Library/Logs/maeil-geugil-token.log")
+BACKUPS = env_path("MAEIL_GEUGIL_ENV_BACKUPS", ".local/state/maeil-geugil/env-backups")
 KEEP_BACKUPS = 5
 GH_CANDIDATES = ["/opt/homebrew/bin/gh", "/usr/local/bin/gh"]
 LINE_RE = re.compile(rf"^(\s*(?:export\s+)?{KEY}\s*=\s*)(['\"]?)([^'\"\s]*)(\2)(\s*)$")
